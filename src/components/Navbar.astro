@@ -1,0 +1,154 @@
+---
+import type { NavLink } from '@/types';
+
+const navLinks: NavLink[] = [
+  { name: 'About', href: '#about' },
+  { name: 'Vehicles', href: '#vehicles' },
+  { name: 'Engineering', href: '#engineering' },
+  { name: 'Competition', href: '#competition' },
+  { name: 'Team', href: '#team' },
+  { name: 'Sponsors', href: '#sponsors' },
+  { name: 'Gallery', href: '#gallery' },
+];
+---
+
+<header
+  class="fixed top-0 left-0 right-0 z-50 h-16 bg-[#F5F5F0]/90 backdrop-blur-md border-b border-[#DEDED6]"
+  role="banner"
+>
+  <nav class="max-w-7xl mx-auto h-full px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4" aria-label="Main navigation">
+    <!-- Brand Lockup -->
+    <a href="/" class="flex items-center gap-2.5 shrink-0" aria-label="Team Spark Ignited - Home">
+      <img src="/team-spark-logo.svg" alt="Team Spark Ignited" class="h-9 w-auto max-h-9 object-contain shrink-0 block" />
+      <span class="font-display font-bold text-base sm:text-lg tracking-tight text-[#111111] whitespace-nowrap">TEAM SPARK IGNITED</span>
+    </a>
+
+    <!-- Nav Links -->
+    <ul class="hidden md:flex items-center gap-6" role="menubar">
+      {navLinks.map((link) => (
+        <li role="none">
+          <a
+            href={link.href}
+            class="text-xs tracking-[0.08em] text-[#111111]/80 hover:text-[#111111] transition-colors whitespace-nowrap"
+            role="menuitem"
+          >
+            {link.name}
+          </a>
+        </li>
+      ))}
+    </ul>
+
+    <!-- Primary CTA -->
+    <a
+      href="#sponsors"
+      class="px-4 py-2 rounded-xl bg-[#EFC120] hover:bg-[#D9AC10] text-[#111111] font-mono text-xs font-medium uppercase tracking-[0.08em] transition-colors whitespace-nowrap shrink-0"
+    >
+      SPONSOR US
+    </a>
+
+    <!-- Hamburger — strictly md:hidden -->
+    <button
+      id="mobile-menu-toggle"
+      class="md:hidden p-2 text-[#111111] hover:bg-[#DEDED6]/50 transition-colors rounded-lg"
+      aria-label="Toggle navigation menu"
+      aria-expanded="false"
+      aria-controls="mobile-menu"
+    >
+      <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+      </svg>
+    </button>
+  </nav>
+
+  <!-- Mobile drawer — hidden by default -->
+  <div
+    id="mobile-menu"
+    class="md:hidden overflow-hidden max-h-0 transition-all duration-300 ease-out bg-[#F5F5F0] border-b border-[#DEDED6]"
+    role="navigation"
+    aria-label="Mobile navigation"
+  >
+    <ul class="py-4 space-y-1">
+      {navLinks.map((link) => (
+        <li role="none">
+          <a
+            href={link.href}
+            class="block px-3 py-2.5 text-[#555555] hover:text-[#111111] hover:bg-[#DEDED6]/40 text-xs uppercase tracking-[0.06em] transition-colors whitespace-nowrap"
+            role="menuitem"
+          >
+            {link.name}
+          </a>
+        </li>
+      ))}
+      <li role="none" class="pt-2">
+        <a
+          href="#sponsors"
+          class="block mx-3 py-2.5 px-4 text-center bg-[#EFC120] hover:bg-[#D9AC10] text-[#111111] font-mono text-xs font-medium uppercase tracking-[0.08em] rounded-xl whitespace-nowrap"
+          role="menuitem"
+        >
+          SPONSOR US
+        </a>
+      </li>
+    </ul>
+  </div>
+</header>
+
+<script>
+  // Mobile menu toggle
+  (() => {
+    const toggle = document.getElementById('mobile-menu-toggle') as HTMLButtonElement | null;
+    const menu = document.getElementById('mobile-menu') as HTMLElement | null;
+
+    if (!toggle || !menu) return;
+
+    const toggleBtn = toggle;
+    const menuEl = menu;
+    let isOpen = false;
+
+    function openMenu(): void {
+      isOpen = true;
+      toggleBtn.setAttribute('aria-expanded', 'true');
+      toggleBtn.innerHTML = `<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>`;
+      menuEl.style.maxHeight = menuEl.scrollHeight + 'px';
+    }
+
+    function closeMenu(): void {
+      isOpen = false;
+      toggleBtn.setAttribute('aria-expanded', 'false');
+      toggleBtn.innerHTML = `<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>`;
+      menuEl.style.maxHeight = '0px';
+    }
+
+    toggle.addEventListener('click', () => {
+      if (isOpen) closeMenu();
+      else openMenu();
+    });
+
+    menu.querySelectorAll('a').forEach((link) => {
+      link.addEventListener('click', closeMenu);
+    });
+
+    document.addEventListener('keydown', (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && isOpen) closeMenu();
+    });
+
+    window.addEventListener('resize', () => {
+      if (window.innerWidth >= 768 && isOpen) closeMenu();
+      else if (isOpen) menu.style.maxHeight = menu.scrollHeight + 'px';
+    });
+  })();
+</script>
+
+<style>
+  .font-800 {
+    font-weight: 800;
+  }
+
+  #mobile-menu {
+    overflow: hidden;
+  }
+
+  #mobile-menu-toggle:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--color-canvas), 0 0 0 4px var(--color-action);
+  }
+</style>

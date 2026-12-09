@@ -1,0 +1,294 @@
+---
+import type { SiteContent } from '@/types';
+
+interface Props {
+  content: SiteContent;
+}
+
+const { content } = Astro.props;
+
+const categories = [
+  { value: 'management', label: 'MANAGEMENT' },
+  { value: 'mechanical', label: 'MECHANICAL' },
+  { value: 'electrical', label: 'ELECTRICAL' },
+  { value: 'aerodynamics', label: 'AERODYNAMICS' },
+  { value: 'design', label: 'DESIGN' },
+  { value: 'battery', label: 'BATTERY' },
+  { value: 'suspension', label: 'SUSPENSION' },
+  { value: 'powertrain', label: 'POWERTRAIN' },
+];
+
+// Leadership & Faculty (Tier A) - core leads and faculty advisors
+// Include: Captain, Faculty Advisor, HOD, Manager (4-6 people max)
+const leadershipTeam = content.team
+  .filter(function(m) { return m.category === 'management'; })
+  .sort(function(a, b) {
+    // Capitalize leadership order
+    var order: Record<string, number> = {
+      'Captain': 1,
+      'Faculty Advisor': 2,
+      'HOD': 3,
+      'Manager': 4,
+      'Sponsorship Lead': 5,
+      'Competition Secretary': 6,
+      'Logistics Coordinator': 7,
+    };
+    var aOrder = order[a.role] || 99;
+    var bOrder = order[b.role] || 99;
+    return aOrder - bOrder;
+  })
+  .slice(0, 6); // Max 6 people
+
+// Engineering roster (Tier B) - full team
+const engineeringTeam = content.team;
+
+// Count total unique members (for dynamic button text)
+const totalMembers = content.team.length;
+---
+
+<section id="team" class="section scroll-mt-20 bg-[#F5F5F0] border-t border-[#DEDED6]" aria-labelledby="team-title">
+  <div class="container">
+    <header class="section-header max-w-3xl">
+      <div class="telemetry-label mb-3">06 / TEAM</div>
+      <h2 id="team-title" class="font-display font-700 text-[clamp(2.25rem,4.5vw,4rem)] leading-[0.95] tracking-[-0.02em] text-ink mb-5">
+        The Team
+      </h2>
+      <p class="text-base font-light text-muted-ink max-w-[65ch]">
+        Passionate engineers united by a shared vision. Meet the minds behind the machines.
+      </p>
+    </header>
+
+    <!-- Tier A: Leadership & Faculty Spotlight -->
+    <div class="mb-16">
+      <h3 class="font-display font-700 text-xl tracking-[-0.01em] text-ink mb-6">Leadership & Faculty</h3>
+      <div class="grid cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        {leadershipTeam.map(function(member) {
+          // Get initials for monogram
+          var nameParts = member.name.split(' ');
+          var initials = nameParts.length > 1
+            ? (nameParts[0][0] + nameParts[nameParts.length - 1][0]).toUpperCase()
+            : member.name.substring(0, 2).toUpperCase();
+
+          // Check if image is a valid path (not a placeholder)
+          var isRealImage = member.image && member.image.trim() !== '' && !member.image.includes('anonymous') && !member.image.includes('placeholder');
+
+          return (
+            <article class="team-lead-card bg-[#F5F5F0] border border-[#DEDED6] rounded-2xl overflow-hidden" role="listitem">
+              {isRealImage && member.image ? (
+                <div class="aspect-[4/3] bg-[#1A1A1A]">
+                  <img
+                    src={member.image}
+                    alt={member.name}
+                    class="w-full h-full object-cover"
+                    loading="lazy"
+                  />
+                </div>
+              ) : (
+                <div class="aspect-[4/3] bg-[#EAEAE2] border border-[#DEDED6] flex items-center justify-center">
+                  <div class="text-center">
+                    <div class="font-display font-800 text-4xl tracking-[-0.02em] text-[#111111] mb-2">{initials}</div>
+                    <div class="font-mono text-xs uppercase tracking-[0.06em] text-[#555555]">
+                      {categories.find(function(c) { return c.value === member.category; })?.label || member.category}
+                    </div>
+                  </div>
+                </div>
+              )}
+              <div class="p-4">
+                <h4 class="font-display font-700 text-base tracking-[-0.01em] text-ink mb-1">{member.name}</h4>
+                <p class="text-sm font-light text-[#555555]">{member.role}</p>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </div>
+
+    <!-- Tier B: Department filter pills -->
+    <div class="flex flex-wrap gap-2 mb-6" role="tablist" aria-label="Filter team by discipline">
+      <button
+        role="tab"
+        aria-selected="true"
+        aria-controls="roster-panel"
+        id="tab-roster-all"
+        class="roster-filter-btn px-4 py-2 font-mono text-xs font-medium uppercase tracking-[0.06em] transition-colors rounded-xl bg-action text-ink roster-toggle-btn"
+        data-category="all"
+        data-collapsed="true"
+      >
+        SHOW ALL {totalMembers} ENGINEERS
+      </button>
+      {categories.map(function(cat) {
+        return (
+          <button
+            role="tab"
+            aria-selected="false"
+            aria-controls="roster-panel"
+            id={"tab-roster-" + cat.value}
+            class="roster-filter-btn px-4 py-2 font-mono text-xs font-medium uppercase tracking-[0.06em] transition-colors rounded-xl border border-[#DEDED6] text-[#555555] hover:text-ink"
+            data-category={cat.value}
+          >
+            {cat.label}
+          </button>
+        );
+      })}
+    </div>
+
+    <!-- Tier B: Compact Engineering Roster -->
+    <div id="roster-panel" class="grid cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8" role="tabpanel" aria-labelledby="team-title">
+      {engineeringTeam.map(function(member, index) {
+        return (
+          <article
+            class="roster-item border-t border-[#DEDED6] pt-4 first:border-t-0 first-pt-0 team-member hidden"
+            role="listitem"
+            data-category={member.category}
+            data-index={String(index)}
+          >
+            <div class="flex items-center justify-between gap-4">
+              <div class="flex-1 min-w-0">
+                <h4 class="font-display font-700 text-base text-ink tracking-[-0.01em] mb-0.5">{member.name}</h4>
+                <p class="text-sm font-light text-[#555555] mb-0.5">{member.role}</p>
+                <div class="font-mono text-xs uppercase tracking-[0.06em] text-[#555555]">
+                  {categories.find(function(c) { return c.value === member.category; })?.label || member.category}
+                </div>
+              </div>
+            </div>
+          </article>
+        );
+      })}
+    </div>
+
+    {engineeringTeam.length === 0 && (
+      <div class="text-center py-12">
+        <p class="text-[#555555]">No team members found for this category.</p>
+      </div>
+    )}
+  </div>
+</section>
+
+<script>
+  // @ts-nocheck
+  // Team roster filter with show all / collapse toggle
+  (function() {
+    'use strict';
+
+    var filterButtons = document.querySelectorAll('.roster-filter-btn');
+    var rosterItems = document.querySelectorAll('.roster-item');
+    var toggleButton = document.getElementById('tab-roster-all');
+    var prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (filterButtons.length === 0 || rosterItems.length === 0) return;
+
+    var ACTIVE_CLASSES = ['bg-action', 'text-ink'];
+    var INACTIVE_CLASSES = ['border-[#DEDED6]', 'text-[#555555]'];
+
+    function setButtonState(btn, isActive) {
+      if (isActive) {
+        btn.classList.remove.apply(btn.classList, INACTIVE_CLASSES);
+        btn.classList.add.apply(btn.classList, ACTIVE_CLASSES);
+      } else {
+        btn.classList.remove.apply(btn.classList, ACTIVE_CLASSES);
+        btn.classList.add.apply(btn.classList, INACTIVE_CLASSES);
+      }
+    }
+
+    function showItems(count) {
+      rosterItems.forEach(function(item, index) {
+        var shouldShow = count === null || index < count;
+        if (shouldShow) {
+          item.classList.remove('hidden');
+        } else {
+          item.classList.add('hidden');
+        }
+      });
+    }
+
+    function filterMembers(category) {
+      var isAllCategory = category === 'all';
+
+      filterButtons.forEach(function(btn) {
+        var btnEl = /** @type {HTMLElement & { dataset: { category: string } }} */ (btn);
+        var isActive = btnEl.dataset.category === category;
+        btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+
+        // Special handling for the toggle button
+        if (btn.id === 'tab-roster-all') {
+          var isCollapsed = btn.getAttribute('data-collapsed') === 'true';
+          var shouldBeCollapsed = isAllCategory && isCollapsed;
+          btn.setAttribute('data-collapsed', shouldBeCollapsed ? 'true' : 'false');
+          btn.textContent = shouldBeCollapsed ? 'COLLAPSE ROSTER' : 'SHOW ALL ' + totalMembersCount + ' ENGINEERS';
+        } else {
+          setButtonState(btn, isActive);
+        }
+      });
+
+      rosterItems.forEach(function(item) {
+        var itemEl = /** @type {HTMLElement & { dataset: { category: string } }} */ (item);
+        var itemCategory = itemEl.dataset.category;
+        var shouldShow;
+
+        if (isAllCategory) {
+          // When "all" is selected, show expanded if toggle is collapsed, otherwise show all
+          var isCollapsed = toggleButton ? toggleButton.getAttribute('data-collapsed') === 'true' : true;
+          shouldShow = !isCollapsed;
+        } else {
+          // When specific category is selected, show all matching
+          shouldShow = itemCategory === category;
+        }
+
+        item.classList.toggle('hidden', !shouldShow);
+      });
+    }
+
+    // Get total member count for button text
+    var totalMembersCount = 0;
+    if (rosterItems.length > 0) {
+      totalMembersCount = rosterItems.length;
+    }
+
+    if (!prefersReducedMotion) {
+      rosterItems.forEach(function(item) {
+        item.style.transition = 'opacity 200ms ease-out, transform 200ms ease-out';
+      });
+    }
+
+    filterButtons.forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        var btnEl = /** @type {HTMLElement & { dataset: { category: string } }} */ (btn);
+        filterMembers(btnEl.dataset.category || 'all');
+      });
+
+      btn.addEventListener('keydown', function(e) {
+        var key = /** @type {KeyboardEvent} */ (e).key;
+        if (key === 'ArrowRight' || key === 'ArrowLeft') {
+          e.preventDefault();
+          var buttons = Array.from(filterButtons);
+          var currentIndex = buttons.indexOf(btn);
+          var nextIndex = (currentIndex + (key === 'ArrowRight' ? 1 : -1) + buttons.length) % buttons.length;
+          var nextBtn = /** @type {HTMLButtonElement} */ (buttons[nextIndex]);
+          nextBtn.focus();
+          nextBtn.click();
+        }
+      });
+    });
+
+    // Initialize: show all items when page loads (expanded state)
+    if (toggleButton) {
+      toggleButton.setAttribute('data-collapsed', 'false');
+      toggleButton.textContent = 'COLLAPSE ROSTER';
+    }
+    showItems(null); // Show all items
+  })();
+</script>
+
+<style>
+  @import 'tailwindcss';
+
+  .team-member {
+    transition: opacity 200ms ease-out, transform 200ms ease-out;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .team-member {
+      transition: none !important;
+    }
+  }
+</style>

@@ -1,0 +1,108 @@
+---
+import { Mail, MapPin } from 'lucide-astro';
+import type { SiteContent } from '@/types';
+
+interface Props {
+  content: SiteContent;
+}
+
+const { content } = Astro.props;
+---
+
+<section id="contact" class="section scroll-mt-20 bg-[#F5F5F0] border-t border-[#DEDED6]" aria-labelledby="contact-title">
+  <div class="container">
+    <header class="section-header max-w-3xl mb-14">
+      <div class="telemetry-label mb-3">09 / CONTACT</div>
+      <h2 id="contact-title" class="font-display font-700 text-[clamp(2.25rem,4.5vw,4rem)] leading-[0.95] tracking-[-0.02em] text-ink mb-5">
+        Get In Touch
+      </h2>
+      <p class="text-base font-light text-muted-ink max-w-[65ch]">
+        Have a question, want to partner, or interested in joining? We&rsquo;d love to hear from you.
+      </p>
+    </header>
+
+    <!-- 1:2 split — left contact info (lg:col-span-5), right contact form (lg:col-span-7) -->
+    <div class="grid lg:grid-cols-12 gap-12 items-start">
+      <!-- Left: Contact Info (lg:col-span-5) -->
+      <div class="lg:col-span-5">
+        <h3 class="font-display font-700 text-2xl tracking-[-0.02em] text-ink mb-4">Let&rsquo;s Start a Conversation</h3>
+        <p class="text-muted-ink font-light mb-8">
+          Whether you&rsquo;re a prospective team member, sponsor, or just curious about our work &mdash;
+          drop us a line and we&rsquo;ll get back to you as soon as possible.
+        </p>
+
+        <div class="divide-y divide-[#DEDED6] border border-[#DEDED6] rounded-2xl overflow-hidden" role="list">
+          {[
+            { icon: Mail, label: 'Email', value: content.contactEmail, href: `mailto:${content.contactEmail}` },
+            { icon: MapPin, label: 'Location', value: content.location, href: null },
+          ].map((item) => (
+            <div class="flex items-center gap-4 p-4 bg-[#F5F5F0]" role="listitem">
+              <div class="w-10 h-10 border border-[#DEDED6] rounded-lg flex items-center justify-center flex-shrink-0">
+                <item.icon class="w-5 h-5 text-muted-ink" aria-hidden="true" />
+              </div>
+              <div>
+                <p class="font-mono text-xs uppercase tracking-[0.06em] text-muted-ink mb-0.5">{item.label}</p>
+                {item.href ? (
+                  <a href={item.href} class="text-ink hover:text-action transition-colors text-sm">{item.value}</a>
+                ) : (
+                  <p class="text-ink text-sm">{item.value}</p>
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <!-- Social links -->
+        <div class="mt-8 flex flex-wrap gap-3" role="list" aria-label="Social media links">
+          {content.socialLinks.linkedin && (
+            <a href={content.socialLinks.linkedin} target="_blank" rel="noopener noreferrer" class="w-10 h-10 bg-[#F5F5F0] border border-[#DEDED6] rounded-lg flex items-center justify-center hover:border-ink transition-colors" aria-label="LinkedIn" role="listitem">
+              <svg class="w-5 h-5 text-ink" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+            </a>
+          )}
+          {content.socialLinks.instagram && (
+            <a href={content.socialLinks.instagram} target="_blank" rel="noopener noreferrer" class="w-10 h-10 bg-[#F5F5F0] border border-[#DEDED6] rounded-lg flex items-center justify-center hover:border-ink transition-colors" aria-label="Instagram" role="listitem">
+              <svg class="w-5 h-5 text-ink" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-.126-.32-.391-.24-.391-.24zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+            </a>
+          )}
+          {content.socialLinks.email && (
+            <a href={`mailto:${content.socialLinks.email}`} class="w-10 h-10 bg-[#F5F5F0] border border-[#DEDED6] rounded-lg flex items-center justify-center hover:border-ink transition-colors" aria-label="Email" role="listitem">
+              <Mail class="w-5 h-5 text-ink" aria-hidden="true" />
+            </a>
+          )}
+        </div>
+      </div>
+
+      <!-- Right: Contact Card (lg:col-span-7) -->
+      <div class="lg:col-span-7">
+        <div class="border border-[#DEDED6] rounded-2xl overflow-hidden">
+          <div class="p-6 lg:p-8">
+            <h3 class="font-display font-700 text-2xl text-ink mb-6">Send Us a Message</h3>
+            <p class="text-muted-ink font-light mb-6">
+              Fill out the form below and we&rsquo;ll connect with you shortly.
+            </p>
+
+            <div class="space-y-6">
+              <!-- Email contact info as placeholder -->
+              <div>
+                <label class="block font-mono text-xs uppercase tracking-[0.06em] text-muted-ink mb-2">Email</label>
+                <a href={`mailto:${content.contactEmail}`} class="text-ink hover:text-action transition-colors text-sm font-light">{content.contactEmail}</a>
+              </div>
+
+              <div>
+                <label class="block font-mono text-xs uppercase tracking-[0.06em] text-muted-ink mb-2">Address</label>
+                <p class="text-ink text-sm font-light">{content.location}</p>
+              </div>
+
+              <div class="pt-4 border-t border-[#DEDED6]">
+                <a href={`mailto:${content.contactEmail}?subject=Contact from website`} class="inline-flex items-center gap-2 btn btn-primary">
+                  <Mail class="w-4 h-4" />
+                  <span class="font-mono text-xs uppercase tracking-[0.06em]">Email Us Directly</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,94 @@
+---
+import type { SiteContent } from '@/types';
+
+interface Props {
+  content: SiteContent;
+}
+
+const { content } = Astro.props;
+
+// Asymmetric 1:2 Header layout
+// Left third: 07 / PARTNERS mono label + Fraunces headline
+// Right two-thirds: concise pitch + CTA pair
+---
+
+<section id="sponsors" class="section scroll-mt-20 bg-[#F5F5F0] border-t border-[#DEDED6]" aria-labelledby="sponsors-title">
+  <div class="container">
+    <div class="grid lg:grid-cols-3 gap-12 items-start">
+      <!-- Left third: Header -->
+      <div class="lg:col-span-1">
+        <div class="telemetry-label mb-3 text-[#555555]">07 / PARTNERS</div>
+        <h2 id="sponsors-title" class="font-display font-700 text-[clamp(2rem,5vw,3.5rem)] leading-[0.95] tracking-[-0.02em] text-ink mb-6">
+          Fuel the Next Build
+        </h2>
+      </div>
+
+      <!-- Right two-thirds: Pitch + CTAs -->
+      <div class="lg:col-span-2">
+        <p class="text-base font-light text-[#555555] mb-8 max-w-[55ch]">
+          Gain national EV competition visibility, chassis/livery branding, and direct access to IET DAVV engineering talent.
+        </p>
+
+        <div class="flex flex-col sm:flex-row items-start gap-4 mb-8">
+          <a
+            href="#contact"
+            class="btn btn-primary px-6 py-3 font-mono text-xs font-medium uppercase tracking-[0.06em] rounded-xl"
+          >
+            BECOME A SPONSOR
+          </a>
+          <a
+            href="/sponsorship-deck.pdf"
+            class="btn btn-secondary px-6 py-3 font-mono text-xs font-medium uppercase tracking-[0.06em] rounded-xl border border-[#DEDED6]"
+            data-deck-cta
+          >
+            DOWNLOAD SPONSORSHIP DECK (PDF)
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sponsor logos strip -->
+    <div class="mt-16">
+      <div class="border border-[#DEDED6] rounded-2xl p-8 lg:p-12 max-w-2xl mx-auto text-center">
+        <h3 class="font-display font-700 text-lg tracking-[-0.01em] text-ink mb-6">Our Partners</h3>
+        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6" role="list">
+          {content.sponsors.map((sponsor) => (
+            <div class="flex flex-col items-center justify-center p-4 bg-[#F5F5F0] border border-[#DEDED6] rounded-xl group" role="listitem">
+              <div class="w-24 h-24 flex items-center justify-center mb-3 overflow-hidden">
+                <img
+                  src={sponsor.logo}
+                  alt={sponsor.name}
+                  class="max-h-full max-w-full object-contain grayscale opacity-60 transition-all duration-300 group-hover:grayscale-0 group-hover:opacity-100"
+                  loading="lazy"
+                />
+              </div>
+              <p class="font-mono text-xs uppercase tracking-[0.06em] text-[#555555]">{sponsor.name}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  // Sponsorship deck CTA: gracefully disable if the PDF is not yet published
+  (() => {
+    'use strict';
+    const deckLinks = document.querySelectorAll<HTMLAnchorElement>('[data-deck-cta]');
+    if (!deckLinks.length) return;
+
+    deckLinks.forEach((link) => {
+      fetch(link.getAttribute('href') || '', { method: 'HEAD' })
+        .then((res) => {
+          if (!res.ok) throw new Error('not found');
+          link.removeAttribute('aria-disabled');
+        })
+        .catch(() => {
+          link.setAttribute('aria-disabled', 'true');
+          link.setAttribute('title', 'Sponsorship deck coming soon');
+          link.addEventListener('click', (e) => e.preventDefault());
+        });
+    });
+  })();
+</script>

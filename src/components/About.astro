@@ -1,0 +1,57 @@
+---
+const pillars = [
+  { title: 'Precision Engineering', description: 'Every component is designed, simulated, and validated to the highest standards of performance and reliability.' },
+  { title: 'Innovation First', description: 'We push boundaries with novel solutions in electric powertrain, aerodynamics, and energy management systems.' },
+  { title: 'Collaborative Excellence', description: 'Cross-disciplinary teamwork drives breakthrough results — mechanical, electrical, and software unified.' },
+  { title: 'Competition Mindset', description: 'Built for the track, tested on the limit. Every design decision serves competitive performance.' },
+];
+---
+
+<section id="about" class="section scroll-mt-20 bg-[#F5F5F0]" aria-labelledby="about-title">
+  <div class="container">
+    <!-- Asymmetric intro: 1:2 split -->
+    <div class="grid lg:grid-cols-3 gap-8 mb-16 items-end">
+      <div class="lg:col-span-1">
+        <div class="telemetry-label mb-3">01 / ABOUT</div>
+      </div>
+      <div class="lg:col-span-2">
+        <h2 id="about-title" class="font-display font-700 text-[clamp(2.25rem,4.5vw,4rem)] leading-[0.95] tracking-[-0.02em] text-ink mb-5">
+          Who We Are
+        </h2>
+        <p class="text-base font-light text-muted-ink max-w-[65ch]">
+          Team Spark Ignited is a collegiate motorsport engineering team dedicated to designing, fabricating, and racing cutting-edge electric vehicles. We bridge classroom theory with real-world engineering challenges.
+        </p>
+      </div>
+    </div>
+
+    <!-- 2×2 grid of 4 engineering pillars -->
+    <div class="grid md:grid-cols-2 gap-px bg-[#DEDED6] border border-[#DEDED6] rounded-2xl overflow-hidden" role="list">
+      {pillars.map((pillar, index) => (
+        <article class="bg-[#F5F5F0] p-8 lg:p-10" role="listitem">
+          <div class="flex items-center gap-3 mb-6">
+            <span class="font-mono text-xs text-muted-ink">{String(index + 1).padStart(2, '0')}</span>
+            <div class="h-px flex-1 bg-[#DEDED6]"></div>
+          </div>
+          <h3 class="font-display font-700 text-xl lg:text-2xl tracking-[-0.01em] text-ink mb-3">{pillar.title}</h3>
+          <p class="text-sm font-light text-muted-ink leading-relaxed">{pillar.description}</p>
+        </article>
+      ))}
+    </div>
+
+    <!-- Clean editorial quote block -->
+    <div class="mt-16 border border-[#DEDED6] rounded-2xl" role="blockquote">
+      <div class="max-w-3xl mx-auto text-center py-10 lg:py-14 px-6">
+        <p class="text-lg sm:text-xl font-light text-ink leading-relaxed">
+          &ldquo;We don&rsquo;t just build vehicles &mdash; we engineer the future of electric mobility, one race at a time.&rdquo;
+        </p>
+        <p class="mt-5 font-mono text-xs uppercase tracking-[0.06em] text-muted-ink">— Team Spark Ignited</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .font-700 {
+    font-weight: 700;
+  }
+</style>

@@ -1,0 +1,294 @@
+---
+import { ChevronLeft, ChevronRight, X } from 'lucide-astro';
+import type { SiteContent, GalleryImage } from '@/types';
+
+interface Props {
+  content: SiteContent;
+}
+
+const { content } = Astro.props;
+
+// Use only galleryImages, already curated to 9 images (clean multiple of 3)
+const galleryImages: GalleryImage[] = content.galleryImages.filter(Boolean);
+---
+
+<section id="gallery" class="bg-ink py-20 lg:py-24 text-text-on-dark scroll-mt-20" aria-labelledby="gallery-title">
+  <div class="container">
+    <header class="section-header max-w-3xl mb-14">
+      <div class="font-mono text-xs uppercase tracking-[0.06em] text-action mb-3">08 / GALLERY</div>
+      <h2 id="gallery-title" class="font-display font-700 text-[clamp(2.25rem,4.5vw,4rem)] leading-[0.95] tracking-[-0.02em] text-text-on-dark mb-5">
+        Gallery
+      </h2>
+      <p class="text-base font-light text-muted-on-dark max-w-[65ch]">
+        Moments from the workshop, the track, and everything in between.
+      </p>
+    </header>
+
+    <!-- Gallery grid — strict 1 → 2 → 3 columns, exactly 9 images -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5" role="list" aria-label="Image gallery">
+      {galleryImages.map((imageData, index) => {
+        const isCAD = imageData.isCAD;
+        return (
+          <article
+            class="group cursor-zoom-in rounded-2xl bg-[#1A1A1A] border border-[#333333] overflow-hidden"
+            role="listitem"
+            data-gallery-index={index}
+            data-gallery-src={imageData.src}
+            data-gallery-caption={imageData.caption}
+          >
+            {isCAD ? (
+              // CAD/3D Renders with Technical Blueprint frame
+              <div class="p-4 h-full flex flex-col">
+                <div class="relative flex-1 bg-[#F5F5F0] rounded-xl border border-[#333333] p-4 overflow-hidden">
+                  <img
+                    src={imageData.src}
+                    alt={imageData.caption}
+                    class="w-full h-full object-contain"
+                    loading="lazy"
+                  />
+                  <div class="absolute bottom-2 right-2 font-mono text-[0.625rem] text-[#555555] tracking-[0.06em]">
+                    CAD // {imageData.caption.split(':')[0]?.replace(' ', '') || 'CHASSIS'}
+                  </div>
+                </div>
+              </div>
+            ) : (
+              // Regular photography cards
+              <div class="relative h-full">
+                <img
+                  src={imageData.src}
+                  alt={imageData.caption}
+                  class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  loading="lazy"
+                />
+                <button
+                  class="absolute top-3 right-3 p-2 bg-[#111111]/70 text-text-on-dark opacity-0 group-hover:opacity-100 border border-[#333333] rounded-lg transition-opacity"
+                  aria-label={`View image ${index + 1} in fullscreen`}
+                  data-gallery-trigger={index}
+                >
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"></path>
+                  </svg>
+                </button>
+              </div>
+            )}
+
+            {/* Clean bottom bar with caption and year - always clickable for lightbox */}
+            <button
+              class="px-3 py-2 bg-[#111111]/80 border-t border-[#333333] flex justify-between items-center w-full focus:outline-none focus:ring-2 focus:ring-action transition-colors"
+              data-gallery-trigger={index}
+              aria-label={`View ${imageData.caption} full size`}
+            >
+              <span class="font-sans text-[0.875rem] text-[#F5F5F0] font-light">{imageData.caption}</span>
+              <span class="font-mono text-[0.75rem] text-action font-medium uppercase tracking-[0.06em]">{imageData.year}</span>
+            </button>
+          </article>
+        );
+      })}
+    </div>
+
+    {galleryImages.length === 0 && (
+      <div class="text-center py-12">
+        <p class="text-muted-on-dark">No gallery images available.</p>
+      </div>
+    )}
+  </div>
+
+  <!-- Lightbox Modal -->
+  <div
+    id="gallery-lightbox"
+    class="fixed inset-0 z-modal-backdrop hidden"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Image gallery fullscreen view"
+  >
+    <div class="absolute inset-0 bg-[#111111]/95" aria-hidden="true"></div>
+
+    <button
+      id="lightbox-prev"
+      class="absolute left-4 top-1/2 -translate-y-1/2 p-3 bg-[#1A1A1A] text-text-on-dark hover:text-action transition-colors z-10 border border-[#333333] rounded-xl"
+      aria-label="Previous image"
+    >
+      <ChevronLeft class="w-6 h-6" aria-hidden="true" />
+    </button>
+    <button
+      id="lightbox-next"
+      class="absolute right-4 top-1/2 -translate-y-1/2 p-3 bg-[#1A1A1A] text-text-on-dark hover:text-action transition-colors z-10 border border-[#333333] rounded-xl"
+      aria-label="Next image"
+    >
+      <ChevronRight class="w-6 h-6" aria-hidden="true" />
+    </button>
+
+    <button
+      id="lightbox-close"
+      class="absolute top-4 right-4 p-3 bg-[#1A1A1A] text-text-on-dark hover:text-action transition-colors z-10 border border-[#333333] rounded-xl"
+      aria-label="Close gallery"
+    >
+      <X class="w-6 h-6" aria-hidden="true" />
+    </button>
+
+    <div class="absolute inset-0 flex items-center justify-center p-4">
+      <figure class="max-w-[90vw] max-h-[90vh]">
+        <img
+          id="lightbox-image"
+          src=""
+          alt=""
+          class="max-w-full max-h-[80vh] object-contain"
+        />
+        <figcaption id="lightbox-caption" class="sr-only"></figcaption>
+      </figure>
+    </div>
+
+    <div id="lightbox-counter" class="absolute bottom-4 left-1/2 -translate-x-1/2 text-[#A1A19A] font-mono text-xs uppercase tracking-[0.06em]" aria-live="polite"></div>
+  </div>
+</section>
+
+<script>
+  // @ts-nocheck
+  // Gallery Lightbox
+  (function() {
+    'use strict';
+
+    var triggers = document.querySelectorAll('[data-gallery-trigger]');
+    var lightboxEl = document.getElementById('gallery-lightbox');
+    var lightboxImage = document.getElementById('lightbox-image');
+    var lightboxCaption = document.getElementById('lightbox-caption');
+    var lightboxCounter = document.getElementById('lightbox-counter');
+    var prevBtn = document.getElementById('lightbox-prev');
+    var nextBtn = document.getElementById('lightbox-next');
+    var closeBtn = document.getElementById('lightbox-close');
+
+    if (triggers.length === 0 || !lightboxEl) return;
+    var lightbox = lightboxEl;
+
+    // Pre-build image data from article attributes
+    var imageArticles = document.querySelectorAll('[data-gallery-index]');
+    var images = Array.from(imageArticles).map(function(article) {
+      return {
+        src: article.getAttribute('data-gallery-src') || '',
+        caption: article.getAttribute('data-gallery-caption') || '',
+      };
+    }).filter(function(img) { return img.src; });
+
+    var currentIndex = 0;
+    var lastFocusedElement = null;
+
+    function openLightbox(index) {
+      currentIndex = index;
+      lastFocusedElement = document.activeElement;
+
+      updateLightbox();
+      lightbox.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+
+      setTimeout(function() { if (closeBtn) closeBtn.focus(); }, 100);
+
+      document.addEventListener('keydown', handleKeydown);
+    }
+
+    function closeLightbox() {
+      lightbox.classList.add('hidden');
+      document.body.style.overflow = '';
+      document.removeEventListener('keydown', handleKeydown);
+      if (lastFocusedElement && lastFocusedElement.focus) {
+        lastFocusedElement.focus();
+      }
+    }
+
+    function updateLightbox() {
+      var image = images[currentIndex];
+      if (!image) return;
+
+      if (lightboxImage) {
+        lightboxImage.src = image.src;
+        lightboxImage.alt = image.caption;
+      }
+      if (lightboxCaption) lightboxCaption.textContent = image.caption;
+      if (lightboxCounter) lightboxCounter.textContent = (currentIndex + 1) + ' / ' + images.length;
+    }
+
+    function navigate(direction) {
+      currentIndex = (currentIndex + direction + images.length) % images.length;
+      updateLightbox();
+    }
+
+    function handleKeydown(e) {
+      if (e.key === 'Escape') {
+        closeLightbox();
+      } else if (e.key === 'ArrowLeft') {
+        navigate(-1);
+      } else if (e.key === 'ArrowRight') {
+        navigate(1);
+      } else if (e.key === 'Tab') {
+        var focusableElements = lightbox.querySelectorAll('button');
+        var firstElement = focusableElements[0];
+        var lastElement = focusableElements[focusableElements.length - 1];
+
+        if (e.shiftKey && document.activeElement === firstElement) {
+          e.preventDefault();
+          if (lastElement) lastElement.focus();
+        } else if (!e.shiftKey && document.activeElement === lastElement) {
+          e.preventDefault();
+          if (firstElement) firstElement.focus();
+        }
+      }
+    }
+
+    // Open lightbox when trigger clicked
+    triggers.forEach(function(trigger) {
+      trigger.addEventListener('click', function() {
+        var index = parseInt(trigger.getAttribute('data-gallery-trigger') || '0', 10);
+        openLightbox(index);
+      });
+    });
+
+    if (prevBtn) prevBtn.addEventListener('click', function() { navigate(-1); });
+    if (nextBtn) nextBtn.addEventListener('click', function() { navigate(1); });
+    if (closeBtn) closeBtn.addEventListener('click', closeLightbox);
+
+    // Backdrop click to close
+    lightbox.addEventListener('click', function(e) {
+      if (e.target === lightbox) closeLightbox();
+    });
+
+    // Touch swipe navigation
+    var touchStartX = 0;
+    lightbox.addEventListener('touchstart', function(e) {
+      touchStartX = e.changedTouches[0].clientX;
+    }, { passive: true });
+
+    lightbox.addEventListener('touchend', function(e) {
+      var touchEndX = e.changedTouches[0].clientX;
+      var diff = touchStartX - touchEndX;
+      if (Math.abs(diff) > 50) {
+        navigate(diff > 0 ? 1 : -1);
+      }
+    }, { passive: true });
+  })();
+</script>
+
+<style>
+  #gallery-lightbox:not(.hidden) {
+    animation: fadeIn 0.2s ease-out;
+  }
+
+  #gallery-lightbox:not(.hidden) figure {
+    animation: zoomIn 0.2s ease-out;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  @keyframes zoomIn {
+    from { opacity: 0; transform: scale(0.95); }
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #gallery-lightbox:not(.hidden),
+    #gallery-lightbox:not(.hidden) figure {
+      animation: none;
+    }
+  }
+</style>

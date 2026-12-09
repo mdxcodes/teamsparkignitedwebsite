@@ -11,6 +11,8 @@ export interface Vehicle {
   readonly engineeringHighlights: readonly string[];
   readonly competition?: string;
   readonly technicalVisualization?: string;
+  readonly modelPath?: string;
+  readonly isPlaceholderModel?: boolean;
 }
 
 export type VehicleStatus = "concept" | "in-development" | "testing" | "competition-ready";
@@ -65,6 +67,13 @@ export interface Sponsor {
   readonly website?: string;
 }
 
+export interface GalleryImage {
+  readonly src: string;
+  readonly caption: string;
+  readonly year: string;
+  readonly isCAD?: boolean;
+}
+
 export interface SiteContent {
   readonly siteName: string;
   readonly tagline: string;
@@ -76,7 +85,7 @@ export interface SiteContent {
   readonly team: readonly TeamMember[];
   readonly achievements: readonly Achievement[];
   readonly sponsors: readonly Sponsor[];
-  readonly galleryImages: readonly string[];
+  readonly galleryImages: readonly GalleryImage[];
   readonly engineeringSystems: readonly EngineeringSystem[];
 }
 

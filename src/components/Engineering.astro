@@ -1,0 +1,99 @@
+---
+import type { SiteContent } from '@/types';
+import { Zap, Battery, Frame, Activity } from 'lucide-astro';
+
+interface Props {
+  content: SiteContent;
+}
+
+const { content } = Astro.props;
+
+// Icon mapping for engineering systems
+const iconMap: Record<string, { icon: any; name: string }> = {
+  POWERTRAIN: { icon: Zap, name: 'Powertrain' },
+  'BATTERY & BMS': { icon: Battery, name: 'Battery & BMS' },
+  'CHASSIS & SUSPENSION': { icon: Frame, name: 'Chassis & Suspension' },
+  'ELECTRONICS & TELEMETRY': { icon: Activity, name: 'Electronics & Telemetry' },
+};
+---
+
+<section id="engineering" class="section scroll-mt-20 bg-[#F5F5F0]" aria-labelledby="engineering-title">
+  <div class="container">
+    <header class="section-header max-w-3xl">
+      <div class="telemetry-label mb-3">03 / ENGINEERING</div>
+      <h2 id="engineering-title" class="font-display font-700 text-[clamp(2.25rem,4.5vw,4rem)] leading-[0.95] tracking-[-0.02em] text-ink mb-5">
+        Engineering Systems
+      </h2>
+      <p class="text-base font-light text-muted-ink max-w-[65ch]">
+        Deep-dive into the core systems that power our vehicles. Each subsystem is designed in-house with rigorous simulation and testing.
+      </p>
+    </header>
+
+    <!-- 2×2 grid of 4 engineering subsystems -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-px bg-[#DEDED6] border border-[#DEDED6] rounded-2xl overflow-hidden" role="list">
+      {content.engineeringSystems.map((system, index) => {
+        const SystemIcon = iconMap[system.title]?.icon || Zap;
+        return (
+          <article class="bg-[#F5F5F0] p-8 lg:p-10 flex items-start gap-4 relative" role="listitem">
+            <div class="font-mono text-xs uppercase tracking-[0.06em] text-muted-ink mb-3">
+              {String(index + 1).padStart(2, '0')}
+            </div>
+            <div class="flex-1">
+              <div class="w-10 h-10 rounded-md bg-[#1A1A1A] border border-[#333333] flex items-center justify-center mb-3">
+                <SystemIcon class="w-5 h-5 text-text-on-dark" />
+              </div>
+              <h3 class="font-display font-700 text-xl lg:text-2xl tracking-[-0.01em] text-ink mb-3">{system.title}</h3>
+              <p class="text-muted-ink font-light leading-relaxed text-sm">{system.description}</p>
+            </div>
+          </article>
+        );
+      })}
+    </div>
+
+    <!-- Method section with technical visualization -->
+    <div class="mt-16">
+      <div class="border border-[#DEDED6] rounded-2xl overflow-hidden">
+        <div class="grid lg:grid-cols-2 gap-12 items-center p-8 lg:p-12">
+          <div>
+            <div class="telemetry-label mb-3">04 / METHOD</div>
+            <h3 class="font-display font-700 text-2xl sm:text-3xl tracking-[-0.02em] text-ink mb-4">
+              Systems-First Engineering Approach
+            </h3>
+            <p class="text-muted-ink font-light mb-6">
+              We treat every vehicle as an integrated system, not a collection of parts. Our concurrent engineering process ensures that
+              aerodynamics, structures, powertrain, and electronics evolve together — eliminating integration surprises and maximizing performance.
+            </p>
+            <ul class="space-y-3" role="list">
+              {[
+                'Requirements-driven design with traceability matrices',
+                'Multi-physics simulation (CFD, FEA, thermal, electromagnetic)',
+                'Rapid prototyping with in-house composite manufacturing',
+                'Hardware-in-the-loop (HIL) testing for control systems',
+                'Data-driven iteration from on-track telemetry',
+              ].map((item) => (
+                <li class="flex items-start gap-3" role="listitem">
+                  <span class="font-mono text-xs text-action mt-0.5">▸</span>
+                  <span class="text-muted-ink text-sm font-light">{item}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div class="relative aspect-square border border-[#DEDED6] rounded-xl overflow-hidden bg-[#1A1A1A]">
+            <div class="absolute inset-0 flex items-center justify-center">
+              <svg class="w-2/3 h-2/3 text-muted-on-dark" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+              </svg>
+            </div>
+            <div class="absolute bottom-4 left-4 font-mono text-xs uppercase tracking-[0.06em] text-action">05 / SIMULATION</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .font-700 {
+    font-weight: 700;
+  }
+</style>

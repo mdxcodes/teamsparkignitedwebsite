@@ -13,9 +13,9 @@
 # testing
 /coverage
 
-# next.js
-/.next/
-/out/
+# astro
+/.astro/
+/dist/
 
 # production
 /build
@@ -36,6 +36,20 @@ yarn-error.log*
 # vercel
 .vercel
 
+# next.js (legacy build artifacts)
+/.next/
+
+# AI/ML tools and local agents
+/.agents/
+/.claude/
+/.kilo/
+
+# playwright
+.playwright-cli/
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+
 # typescript
 *.tsbuildinfo
-next-env.d.ts

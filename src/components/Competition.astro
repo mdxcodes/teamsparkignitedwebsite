@@ -1,0 +1,57 @@
+---
+import type { SiteContent } from '@/types';
+
+interface Props {
+  content: SiteContent;
+}
+
+const { content } = Astro.props;
+---
+
+<section id="competition" class="section scroll-mt-20 bg-[#F5F5F0] border-t border-[#DEDED6]" aria-labelledby="competition-title">
+  <div class="container">
+    <header class="section-header max-w-3xl">
+      <div class="telemetry-label mb-3">04 / COMPETITION</div>
+      <h2 id="competition-title" class="font-display font-700 text-[clamp(2.25rem,4.5vw,4rem)] leading-[0.95] tracking-[-0.02em] text-ink mb-5">
+        Competition Record
+      </h2>
+      <p class="text-base font-light text-muted-ink max-w-[65ch]">
+        Racing since 2024. Team Spark Ignited has competed in national EV championships with multiple podium finishes.
+      </p>
+    </header>
+
+    <!-- Horizontal timeline -->
+    <div class="mt-12">
+      <div class="border-t border-[#DEDED6]"></div>
+      <div class="space-y-6">
+        {content.achievements.map((achievement) => (
+          <div class="relative">
+            <div class="absolute left-0 ml-10 mt-1.5">
+              <div class="w-2.5 h-2.5 rounded-full bg-action"></div>
+            </div>
+            <div class="flex items-end gap-6 pb-6 border-b border-[#DEDED6] last:border-b-0">
+              <div class="flex-1">
+                <span class="inline-flex items-center px-3 py-1 bg-action text-ink font-mono text-xs font-medium uppercase tracking-[0.06em] rounded-md min-w-[70px] text-center">
+                  {achievement.year}
+                </span>
+              </div>
+              <div class="flex-1 min-w-0">
+                <h3 class="font-display font-700 text-xl tracking-[-0.01em] text-ink mb-1">{achievement.title}</h3>
+                <div class="flex items-center gap-3 text-muted-ink text-sm font-mono uppercase tracking-[0.06em]">
+                  <span>{achievement.competition}</span>
+                  <span class="px-2 py-0.5 bg-[#111111] text-text-on-dark text-xs font-medium rounded-md">{achievement.result}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .font-700 {
+    font-weight: 700;
+  }
+</style>

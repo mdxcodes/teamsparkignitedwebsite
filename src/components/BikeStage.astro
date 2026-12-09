@@ -1,0 +1,838 @@
+---
+import type { Vehicle } from '@/types';
+
+interface Props {
+  vehicles: Vehicle[];
+}
+
+const { vehicles } = Astro.props;
+
+// Get all 3 vehicles
+const vehicle1 = vehicles.find((v) => v.id === 'vehicle-1');
+const vehicle2 = vehicles.find((v) => v.id === 'vehicle-2');
+const vehicle3 = vehicles.find((v) => v.id === 'vehicle-3');
+
+// Export for template use
+const bike1 = vehicle1;
+const bike2 = vehicle2;
+const bike3 = vehicle3;
+
+// Serialize bike specs data for client-side script
+const bikeSpecsData = {
+  1: {
+    name: vehicle1?.name || 'Shadow 1.0',
+    modelPath: vehicle1?.modelPath || '/models/shadow-1.glb',
+    isPlaceholderModel: vehicle1?.isPlaceholderModel ?? false,
+    specs: vehicle1?.specifications ? {
+      'Top Speed': vehicle1.specifications.topSpeed,
+      Motor: vehicle1.specifications.motor,
+      Battery: vehicle1.specifications.battery,
+      Power: vehicle1.specifications.power,
+      Torque: vehicle1.specifications.torque,
+      Weight: vehicle1.specifications.weight,
+      '0-100 km/h': vehicle1.specifications.acceleration,
+    } : {},
+  },
+  2: {
+    name: vehicle2?.name || 'Shadow 2.0',
+    modelPath: vehicle2?.modelPath || '/models/shadow-1.glb',
+    isPlaceholderModel: vehicle2?.isPlaceholderModel ?? true,
+    specs: vehicle2?.specifications ? {
+      'Top Speed': vehicle2.specifications.topSpeed,
+      Motor: vehicle2.specifications.motor,
+      Battery: vehicle2.specifications.battery,
+      Power: vehicle2.specifications.power,
+      Torque: vehicle2.specifications.torque,
+      Weight: vehicle2.specifications.weight,
+      '0-100 km/h': vehicle2.specifications.acceleration,
+    } : {},
+  },
+  3: {
+    name: vehicle3?.name || 'Shadow-Legacy',
+    modelPath: vehicle3?.modelPath || '/models/shadow-1.glb',
+    isPlaceholderModel: vehicle3?.isPlaceholderModel ?? true,
+    specs: vehicle3?.specifications ? {
+      'Top Speed': vehicle3.specifications.topSpeed,
+      Motor: vehicle3.specifications.motor,
+      Battery: vehicle3.specifications.battery,
+      Power: vehicle3.specifications.power,
+      Torque: vehicle3.specifications.torque,
+      Weight: vehicle3.specifications.weight,
+      '0-100 km/h': vehicle3.specifications.acceleration,
+    } : {},
+  },
+};
+---
+
+<div class="relative w-full h-[440px] md:h-[560px] rounded-2xl border border-border-dark bg-[#1A1A1A] overflow-hidden" id="bike-stage-container">
+  <canvas id="three-canvas" class="w-full h-full block" aria-label="3D bike showcase"></canvas>
+
+  <!-- Placeholder model tag overlay -->
+  <div id="placeholder-tag" class="absolute top-3 right-3 z-20 hidden">
+    <span class="text-[10px] font-mono text-[#A1A19A] bg-[#111111]/70 border border-[#333333] px-2.5 py-1 rounded">
+      3D CHASSIS PREVIEW // FINAL CAD INCOMING
+    </span>
+  </div>
+
+  <!-- Loading overlay -->
+  <div id="loading-overlay" class="absolute inset-0 flex items-center justify-center bg-[#1A1A1A] z-10 transition-opacity duration-300">
+    <div class="text-center">
+      <div class="w-12 h-12 border-4 border-muted-on-dark border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+      <p class="text-muted-on-dark text-sm font-mono uppercase tracking-[0.06em]" id="loading-text">Initializing 3D stage...</p>
+    </div>
+  </div>
+
+  <!-- Error fallback -->
+  <div id="error-fallback" class="absolute inset-0 flex flex-col items-center justify-center bg-[#1A1A1A] z-10 hidden p-8 text-center">
+    <h3 class="text-xl font-semibold mb-2 text-text-on-dark">Unable to Load 3D View</h3>
+    <p class="text-muted-on-dark mb-6 max-w-sm">WebGL is not available or the model failed to load. Showing static preview instead.</p>
+    <img id="fallback-image" src="" alt="" class="max-w-full h-auto rounded-xl border border-border-dark" />
+  </div>
+
+  <!-- Bike toggle UI — Spark Gold (#EFC120) active state -->
+  <div id="bike-toggle" class="absolute bottom-5 left-1/2 -translate-x-1/2 flex items-center gap-1 bg-[#111111]/80 backdrop-blur-md border border-border-dark rounded-full p-1.5 z-20" role="radiogroup" aria-label="Select bike model">
+    <button
+      type="button"
+      data-bike="1"
+      class="bike-toggle-btn px-5 py-2 rounded-full font-mono text-xs font-medium uppercase tracking-[0.06em] transition-colors focus:outline-none"
+      role="radio"
+      aria-checked="true"
+      aria-label={bike1?.name || 'Shadow 1.0'}
+    >
+      <span class="font-mono text-[0.625rem] text-muted-on-dark mr-1.5">01 /</span>{bike1?.name || 'Shadow 1.0'}
+    </button>
+    <button
+      type="button"
+      data-bike="2"
+      class="bike-toggle-btn px-5 py-2 rounded-full font-mono text-xs font-medium uppercase tracking-[0.06em] transition-colors focus:outline-none"
+      role="radio"
+      aria-checked="false"
+      aria-label={bike2?.name || 'Shadow 2.0'}
+    >
+      <span class="font-mono text-[0.625rem] text-muted-on-dark mr-1.5">02 /</span>{bike2?.name || 'Shadow 2.0'}
+    </button>
+    <button
+      type="button"
+      data-bike="3"
+      class="bike-toggle-btn px-5 py-2 rounded-full font-mono text-xs font-medium uppercase tracking-[0.06em] transition-colors focus:outline-none"
+      role="radio"
+      aria-checked="false"
+      aria-label={bike3?.name || 'Shadow-Legacy'}
+    >
+      <span class="font-mono text-[0.625rem] text-muted-on-dark mr-1.5">03 /</span>{bike3?.name || 'Shadow-Legacy'}
+    </button>
+  </div>
+
+  <!-- Specs panel -->
+  <div id="specs-panel" class="absolute bottom-5 right-5 w-72 max-w-[90vw] bg-[#111111]/85 backdrop-blur-md border border-border-dark rounded-xl p-5 z-20 text-muted-on-dark" aria-live="polite">
+    <h4 id="specs-title" class="font-mono text-sm font-medium uppercase tracking-[0.06em] text-action mb-4 text-center"></h4>
+    <dl class="grid grid-cols-2 gap-x-4 gap-y-3 text-sm" id="specs-list">
+    </dl>
+  </div>
+
+  <!-- Data for client-side script -->
+  <script id="bike-specs-data" type="application/json" set:html={JSON.stringify(bikeSpecsData)}></script>
+</div>
+
+<script>
+  // @ts-nocheck
+  // Three.js 3D Stage Implementation with 3 vehicles and model caching
+  (() => {
+    'use strict';
+
+    // Load bike specs data from embedded JSON
+    const bikeSpecsDataEl = document.getElementById('bike-specs-data');
+    const bikeSpecsData = bikeSpecsDataEl
+      ? JSON.parse(bikeSpecsDataEl.textContent || '{}')
+      : {};
+
+    // Configuration
+    const CONFIG = {
+      stage: {
+        width: 10,
+        height: 0.5,
+        depth: 10,
+      },
+      rotation: {
+        autoRotateSpeed: 0.15,
+        damping: 0.05,
+      },
+      camera: {
+        fov: 45,
+        near: 0.1,
+        far: 100,
+        distance: 12,
+        minPolarAngle: Math.PI / 2.5,
+        maxPolarAngle: Math.PI / 2.1,
+      },
+    };
+
+    // State
+    let renderer = null;
+    let scene = null;
+    let camera = null;
+    let controls = null;
+    let currentModel = null;
+    let currentBike = 1;
+    let animationId = null;
+    let isInitialized = false;
+    let isLoading = false;
+    let resizeObserver = null;
+
+    // Model cache - Map<modelPath, { scene: THREE.Group, gltf: any }>
+    const modelCache = new Map();
+
+    // DOM elements
+    const container = document.getElementById('bike-stage-container');
+    const canvas = document.getElementById('three-canvas');
+    const loadingOverlay = document.getElementById('loading-overlay');
+    const loadingText = document.getElementById('loading-text');
+    const errorFallback = document.getElementById('error-fallback');
+    const fallbackImage = document.getElementById('fallback-image');
+    const bikeToggle = document.getElementById('bike-toggle');
+    const specsTitle = document.getElementById('specs-title');
+    const specsList = document.getElementById('specs-list');
+    const placeholderTag = document.getElementById('placeholder-tag');
+
+    // Check WebGL support
+    function checkWebGLSupport() {
+      try {
+        const testCanvas = document.createElement('canvas');
+        const gl = testCanvas.getContext('webgl2') || testCanvas.getContext('webgl');
+        return !!gl;
+      } catch {
+        return false;
+      }
+    }
+
+    // Show loading state
+    function showLoading(message) {
+      isLoading = true;
+      loadingOverlay?.classList.remove('hidden');
+      if (loadingOverlay) loadingOverlay.style.opacity = '1';
+      if (loadingText) loadingText.textContent = message;
+      errorFallback?.classList.add('hidden');
+    }
+
+    function hideLoading() {
+      isLoading = false;
+      if (loadingOverlay) loadingOverlay.style.opacity = '0';
+      setTimeout(() => loadingOverlay?.classList.add('hidden'), 300);
+    }
+
+    // Show error fallback
+    function showError(bikeNum) {
+      hideLoading();
+      if (canvas) canvas.style.display = 'none';
+      errorFallback?.classList.remove('hidden');
+      if (fallbackImage) {
+        fallbackImage.src = CONFIG.fallbackImages?.[bikeNum] || '/vehicles/vehicle-1-hero.webp';
+        fallbackImage.alt = `${bikeSpecsData[bikeNum]?.name || 'Bike'} static preview`;
+      }
+      updateSpecsPanel(bikeNum);
+    }
+
+    // Initialize Three.js scene
+    async function initThreeJS() {
+      if (isInitialized) return;
+
+      // Dynamic imports for Three.js modules
+      const [
+        threeModule,
+        { GLTFLoader },
+        { DRACOLoader },
+        { OrbitControls: OrbitControlsClass },
+        { RoomEnvironment },
+      ] = await Promise.all([
+        import('three'),
+        import('three/examples/jsm/loaders/GLTFLoader.js'),
+        import('three/examples/jsm/loaders/DRACOLoader.js'),
+        import('three/examples/jsm/controls/OrbitControls.js'),
+        import('three/examples/jsm/environments/RoomEnvironment.js'),
+      ]);
+
+      const THREE = threeModule;
+
+      // Renderer
+      if (!canvas || !container) return;
+
+      renderer = new THREE.WebGLRenderer({
+        canvas,
+        antialias: true,
+        alpha: true,
+        powerPreference: 'high-performance',
+      });
+
+      // Explicit size from the container — never stuck at 300×150
+      const width = container.clientWidth;
+      const height = container.clientHeight;
+      renderer.setSize(width, height, false);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.0;
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+      // Scene
+      scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x1a1a1a);
+
+      // Camera position for 3/4 motorsport hero view
+      const cameraDistance = CONFIG.camera.distance;
+      camera = new THREE.PerspectiveCamera(
+        CONFIG.camera.fov,
+        width / height,
+        CONFIG.camera.near,
+        CONFIG.camera.far
+      );
+      // Position camera at 3/4 angle - slightly elevated and offset for hero view
+      camera.position.set(cameraDistance * 0.7, 3, cameraDistance * 0.7);
+
+      // Controls
+      controls = new OrbitControlsClass(camera, renderer.domElement);
+      controls.enableDamping = true;
+      controls.dampingFactor = CONFIG.rotation.damping;
+      controls.enablePan = false;
+      controls.enableZoom = false; // Disable scroll zoom to not hijack page scroll
+      controls.autoRotate = true;
+      controls.autoRotateSpeed = CONFIG.rotation.autoRotateSpeed;
+      controls.minPolarAngle = Math.PI / 3; // 60 degrees
+      controls.maxPolarAngle = Math.PI / 2.2; // ~82 degrees
+      controls.target.set(0, 0.5, 0);
+      controls.update();
+
+      // Lighting - Dark motorsport turntable with overhead spotlighting
+      setupLighting(THREE, RoomEnvironment);
+
+      // Ground plane with subtle studio reflections
+      createGroundPlane(THREE);
+
+      // Handle resize — ResizeObserver keeps the canvas from getting stuck at 300×150
+      if ('ResizeObserver' in window) {
+        resizeObserver = new ResizeObserver(onResize);
+        resizeObserver.observe(container);
+      }
+      window.addEventListener('resize', onResize, { passive: true });
+
+      // Start render loop
+      animate(THREE);
+
+      isInitialized = true;
+      hideLoading();
+
+      // Load initial model
+      await loadModel(currentBike, THREE, GLTFLoader, DRACOLoader);
+    }
+
+    function setupLighting(THREE, RoomEnvironment) {
+      if (!scene || !renderer) return;
+
+      // Room environment for studio reflections
+      const roomEnvironment = new RoomEnvironment(renderer);
+      const pmremGenerator = new THREE.PMREMGenerator(renderer);
+      scene.environment = pmremGenerator.fromScene(roomEnvironment).texture;
+      scene.background = new THREE.Color(0x111111);
+
+      // Key overhead spotlight (main studio key light)
+      const keyLight = new THREE.SpotLight(0xfff8e7, 15, 15, Math.PI / 6, 0.4, 1);
+      keyLight.position.set(0, 10, 0);
+      keyLight.target.position.set(0, 0.5, 0);
+      keyLight.castShadow = true;
+      keyLight.shadow.mapSize.width = 1024;
+      keyLight.shadow.mapSize.height = 1024;
+      keyLight.shadow.camera.near = 0.5;
+      keyLight.shadow.camera.far = 20;
+      keyLight.shadow.camera.fov = 25;
+      keyLight.shadow.bias = -0.0001;
+      scene.add(keyLight);
+      scene.add(keyLight.target);
+
+      // Rim light from behind at 3/4 hero angle (motorsport style)
+      // Official Spark Gold with subtle cyan fill for metallic bike reflection
+      const rimLight = new THREE.DirectionalLight(0xefc120, 2);
+      rimLight.position.set(-3, 5, -2);
+      rimLight.castShadow = false;
+      scene.add(rimLight);
+
+      // Secondary cool fill light (signature cyan) for spark reflection
+      const cyanFillLight = new THREE.DirectionalLight(0x37d0d2, 0.3);
+      cyanFillLight.position.set(-4, 3, 4);
+      cyanFillLight.castShadow = false;
+      scene.add(cyanFillLight);
+
+      // Warm fill light from front-left
+      const fillLight = new THREE.DirectionalLight(0xffeedd, 0.8);
+      fillLight.position.set(4, 3, 6);
+      fillLight.castShadow = false;
+      scene.add(fillLight);
+
+      // Subtle ambient for base illumination
+      const ambientLight = new THREE.AmbientLight(0x111111, 0.4);
+      scene.add(ambientLight);
+    }
+
+    function createGroundPlane(THREE) {
+      if (!scene) return;
+
+      // Main turntable platform
+      const platformGeometry = new THREE.PlaneGeometry(CONFIG.stage.width, CONFIG.stage.depth, 1, 1);
+      const platformMaterial = new THREE.MeshStandardMaterial({
+        color: new THREE.Color(0x1a1a1a),
+        metalness: 0.3,
+        roughness: 0.7,
+        side: THREE.DoubleSide,
+      });
+      const platform = new THREE.Mesh(platformGeometry, platformMaterial);
+      platform.rotation.x = -Math.PI / 2;
+      platform.position.y = 0;
+      platform.receiveShadow = true;
+      scene.add(platform);
+
+      // Outer ring for depth
+      const ringGeometry = new THREE.RingGeometry(CONFIG.stage.width / 2, CONFIG.stage.width / 2 + 0.5, 64);
+      const ringMaterial = new THREE.MeshStandardMaterial({
+        color: new THREE.Color(0x222222),
+        metalness: 0.4,
+        roughness: 0.6,
+        side: THREE.DoubleSide,
+      });
+      const ring = new THREE.Mesh(ringGeometry, ringMaterial);
+      ring.rotation.x = -Math.PI / 2;
+      ring.position.y = 0.01;
+      ring.receiveShadow = true;
+      scene.add(ring);
+    }
+
+    async function loadModel(bikeNum, THREE, GLTFLoader, DRACOLoader) {
+      const data = bikeSpecsData[bikeNum];
+      if (!data) return;
+
+      showLoading(`Loading ${data.name}...`);
+
+      const modelPath = data.modelPath || '/models/shadow-1.glb';
+
+      // Check cache first
+      let cachedEntry = modelCache.get(modelPath);
+      let currentModelInstance = null;
+
+      if (cachedEntry) {
+        // Reuse cached model
+        currentModelInstance = cachedEntry.scene.clone();
+      } else {
+        // Load new model
+        const loader = new GLTFLoader();
+        const dracoLoader = new DRACOLoader();
+        dracoLoader.setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.5.7/');
+        loader.setDRACOLoader(dracoLoader);
+
+        try {
+          const gltf = await new Promise((resolve, reject) => {
+            loader.load(
+              modelPath,
+              resolve,
+              (xhr) => {
+                if (xhr.lengthComputable) {
+                  const percent = Math.round((xhr.loaded / xhr.total) * 100);
+                  if (loadingText) loadingText.textContent = `Loading ${data.name}... ${percent}%`;
+                }
+              },
+              reject
+            );
+          });
+
+          currentModelInstance = gltf.scene;
+
+          // Cache the loaded model
+          modelCache.set(modelPath, {
+            scene: currentModelInstance.clone(),
+            gltf: gltf,
+          });
+
+        } catch (error) {
+          console.error(`Failed to load model for ${data.name}:`, error);
+          showError(bikeNum);
+          return;
+        }
+      }
+
+      // Dispose previous model
+      if (currentModel && scene) {
+        disposeModel(currentModel);
+        scene.remove(currentModel);
+        currentModel = null;
+      }
+
+      currentModel = currentModelInstance;
+      currentModel.name = `bike-${bikeNum}`;
+
+      // Auto-center and scale to fit turntable
+      const box = new THREE.Box3().setFromObject(currentModel);
+      const size = box.getSize(new THREE.Vector3());
+
+      // Normalize longest dimension to fit ~60-65% of viewport width
+      const maxDim = Math.max(size.x, size.y, size.z);
+      const targetScale = (CONFIG.stage.width * 0.625); // 62.5% of stage width
+      const scale = targetScale / maxDim;
+
+      currentModel.scale.setScalar(scale);
+
+      // Position model: center at origin, bottom flush on turntable (y=0)
+      const halfHeight = size.y / 2 * scale;
+      currentModel.position.set(0, halfHeight, 0);
+
+      // Rotate to 3/4 motorsport hero angle (not flat/top-down)
+      // Rotate -45deg on Y axis for classic hero angle
+      currentModel.rotation.y = -Math.PI / 4;
+
+      // Enhance materials for realistic PBR look
+      currentModel.traverse((child) => {
+        if (child.isMesh) {
+          child.castShadow = true;
+          child.receiveShadow = true;
+
+          if (child.material) {
+            const materials = Array.isArray(child.material) ? child.material : [child.material];
+            materials.forEach((mat) => {
+              if (mat.isMeshStandardMaterial || mat.isMeshPhysicalMaterial) {
+                // Ensure realistic PBR values
+                mat.metalness = Math.min(mat.metalness ?? 0.1, 0.3);
+                mat.roughness = Math.max(mat.roughness ?? 0.5, 0.4);
+                mat.envMapIntensity = 1.0;
+                mat.clearcoat = 0.1;
+                mat.clearcoatRoughness = 0.2;
+              } else if (mat.isLineBasicMaterial || mat.isPointsMaterial) {
+                // Leave wireframes/points alone
+              } else if (mat.color && mat.color.isColor) {
+                // For untextured materials, ensure they have proper PBR defaults
+                if (mat.material && !mat.map) {
+                  mat.metalness = 0.1;
+                  mat.roughness = 0.6;
+                }
+              }
+            });
+          }
+        }
+      });
+
+      if (scene) scene.add(currentModel);
+
+      // Pulse animation and smooth re-angle on model switch
+      if (currentModel) {
+        // Pulse the turntable by slightly oscillating rotation
+        const pulseRotation = 0.05;
+        let pulsePhase = 0;
+        const pulseAnim = setInterval(() => {
+          pulsePhase += 0.1;
+          if (currentModel) {
+            currentModel.rotation.y = -Math.PI / 4 + Math.sin(pulsePhase) * pulseRotation;
+          }
+          if (pulsePhase > Math.PI * 2) clearInterval(pulseAnim);
+        }, 100);
+
+        // After pulse completes, settle to proper rotation
+        setTimeout(() => {
+          if (currentModel) {
+            currentModel.rotation.y = -Math.PI / 4;
+          }
+        }, 400);
+      }
+
+      hideLoading();
+      updateSpecsPanel(bikeNum);
+      updateToggleUI(bikeNum);
+      updatePlaceholderTag(data.isPlaceholderModel ?? false);
+    }
+
+    function disposeModel(model) {
+      model.traverse((child) => {
+        if (child.isMesh) {
+          if (child.geometry) child.geometry.dispose();
+          if (child.material) {
+            const materials = Array.isArray(child.material) ? child.material : [child.material];
+            materials.forEach((mat) => {
+              Object.values(mat).forEach((value) => {
+                if (value && typeof value.dispose === 'function') value.dispose();
+              });
+              mat.dispose();
+            });
+          }
+        }
+      });
+    }
+
+    function updateSpecsPanel(bikeNum) {
+      const data = bikeSpecsData[bikeNum];
+      if (!data) return;
+
+      if (specsTitle) specsTitle.textContent = data.name;
+
+      if (specsList) {
+        specsList.innerHTML = '';
+        Object.entries(data.specs).forEach(([key, value]) => {
+          if (!value) return;
+          const dt = document.createElement('dt');
+          dt.className = 'text-muted-on-dark text-[0.6875rem] uppercase tracking-[0.06em]';
+          dt.textContent = key;
+          const dd = document.createElement('dd');
+          dd.className = 'font-mono text-sm text-text-on-dark';
+          dd.textContent = value;
+          specsList.appendChild(dt);
+          specsList.appendChild(dd);
+        });
+      }
+    }
+
+    function updateToggleUI(bikeNum) {
+      if (!bikeToggle) return;
+      const buttons = bikeToggle.querySelectorAll('.bike-toggle-btn');
+      buttons.forEach((btn) => {
+        const btnBike = parseInt((btn).dataset.bike || '0', 10);
+        const isActive = btnBike === bikeNum;
+        btn.setAttribute('aria-checked', isActive.toString());
+        if (isActive) {
+          btn.classList.add('bg-action', 'text-ink');
+          btn.classList.remove('text-muted-on-dark', 'hover:text-text-on-dark');
+        } else {
+          btn.classList.remove('bg-action', 'text-ink');
+          btn.classList.add('text-muted-on-dark', 'hover:text-text-on-dark');
+        }
+      });
+    }
+
+    function updatePlaceholderTag(show) {
+      if (placeholderTag) {
+        placeholderTag.classList.toggle('hidden', !show);
+      }
+    }
+
+    function animate(THREE) {
+      const clock = new THREE.Clock();
+
+      function render() {
+        animationId = requestAnimationFrame(render);
+
+        const delta = clock.getDelta();
+
+        // Auto-rotate current model
+        if (currentModel && controls) {
+          currentModel.rotation.y += CONFIG.rotation.autoRotateSpeed * delta;
+        }
+
+        // Update controls
+        if (controls) controls.update();
+
+        // Render
+        if (renderer && scene && camera) {
+          renderer.render(scene, camera);
+        }
+      }
+
+      render();
+    }
+
+    function onResize() {
+      if (!renderer || !camera || !container) return;
+
+      const width = container.clientWidth;
+      const height = container.clientHeight;
+      if (width === 0 || height === 0) return;
+
+      camera.aspect = width / height;
+      camera.updateProjectionMatrix();
+
+      renderer.setSize(width, height, false);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    }
+
+    // Toggle bike
+    function setupToggle() {
+      if (!bikeToggle) return;
+
+      bikeToggle.addEventListener('click', (e) => {
+        const btn = (e.target).closest('.bike-toggle-btn');
+        if (!btn) return;
+
+        const bikeNum = parseInt((btn).dataset.bike || '0', 10);
+        const prevBike = currentBike;
+        currentBike = bikeNum;
+
+        // Animate camera to slight reposition for smooth switch feeling
+        if (camera && controls) {
+          const target = new THREE.Vector3(
+            CONFIG.camera.distance * 0.7,
+            3,
+            CONFIG.camera.distance * 0.7
+          );
+          controls.target.lerp(new THREE.Vector3(0, 0.5, 0), 0.1);
+
+          // Smooth transition using GSAP-like easing
+          let t = 0;
+          const duration = 300;
+          const animateSwitch = () => {
+            t += 16;
+            const progress = Math.min(t / duration, 1);
+            const ease = progress < 0.5
+              ? 4 * progress * progress
+              : 1 - Math.pow(-2 * progress + 2, 4) / 2;
+
+            if (camera) {
+              camera.position.lerp(target.clone().multiplyScalar(0.7 + ease * 0.3), 0.1);
+            }
+            if (t < duration) requestAnimationFrame(animateSwitch);
+          };
+          animateSwitch();
+        }
+
+        // Load model with dynamic imports inside async function
+        (async () => {
+          const THREE = await import('three');
+          const { GLTFLoader } = await import('three/examples/jsm/loaders/GLTFLoader.js');
+          const { DRACOLoader } = await import('three/examples/jsm/loaders/DRACOLoader.js');
+          await loadModel(currentBike, THREE, GLTFLoader, DRACOLoader);
+        })();
+      });
+
+      // Keyboard support
+      bikeToggle.addEventListener('keydown', (e) => {
+        const btn = (e.target).closest('.bike-toggle-btn');
+        if (!btn) return;
+
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+          e.preventDefault();
+          const buttons = Array.from(bikeToggle.querySelectorAll('.bike-toggle-btn'));
+          const currentIndex = buttons.findIndex((b) => b === btn);
+          const nextIndex = (currentIndex + (e.key === 'ArrowRight' ? 1 : -1) + buttons.length) % buttons.length;
+          (buttons[nextIndex]).focus();
+          (buttons[nextIndex]).click();
+        }
+      });
+    }
+
+    // Intersection Observer for lazy loading
+    function setupIntersectionObserver() {
+      if (!container) return;
+
+      if ('IntersectionObserver' in window) {
+        const observer = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting && !isInitialized) {
+              initThreeJS();
+              observer.disconnect();
+            }
+          });
+        }, {
+          rootMargin: '200px',
+          threshold: 0.1,
+        });
+
+        observer.observe(container);
+      } else {
+        // Fallback: load immediately
+        initThreeJS();
+      }
+    }
+
+    // Cleanup on page unload
+    function cleanup() {
+      if (animationId) cancelAnimationFrame(animationId);
+      if (resizeObserver) resizeObserver.disconnect();
+      window.removeEventListener('resize', onResize);
+
+      if (currentModel && scene) {
+        disposeModel(currentModel);
+        scene.remove(currentModel);
+      }
+
+      if (renderer) {
+        renderer.dispose();
+        renderer.forceContextLoss();
+      }
+
+      if (controls) controls.dispose();
+    }
+
+    function handleContextLost(e) {
+      e.preventDefault();
+      showError(currentBike);
+    }
+
+    canvas?.addEventListener('webglcontextlost', handleContextLost);
+
+    // Check WebGL and initialize
+    if (!checkWebGLSupport()) {
+      showError(currentBike);
+    } else {
+      setupIntersectionObserver();
+      setupToggle();
+    }
+
+    // Cleanup on page hide/unload
+    document.addEventListener('visibilitychange', async () => {
+      if (document.visibilityState === 'hidden') {
+        // Pause animation to save resources
+        if (animationId) cancelAnimationFrame(animationId);
+        animationId = null;
+      } else if (isInitialized && !animationId) {
+        const THREE = await import('three');
+        animate(THREE);
+      }
+    });
+
+    window.addEventListener('beforeunload', cleanup);
+  })();
+</script>
+
+<style>
+  /* Bike toggle button styles */
+  .bike-toggle-btn {
+    color: var(--color-muted-on-dark);
+    transition: color var(--duration-mech) var(--ease-mech), background-color var(--duration-mech) var(--ease-mech);
+  }
+
+  .bike-toggle-btn:hover {
+    color: var(--color-text-on-dark);
+  }
+
+  .bike-toggle-btn[aria-checked="true"] {
+    background-color: var(--color-action);
+    color: var(--color-ink);
+  }
+
+  .bike-toggle-btn[aria-checked="true"] .font-mono {
+    color: var(--color-ink);
+  }
+
+  /* Reduced motion */
+  @media (prefers-reduced-motion: reduce) {
+    .animate-spin {
+      animation: none;
+    }
+    .animate-spin::after {
+      content: '⏳';
+      display: block;
+      font-size: 2rem;
+    }
+  }
+
+  /* Responsive adjustments */
+  @media (max-width: 768px) {
+    #bike-toggle {
+      bottom: 1rem;
+      padding: 0.5rem;
+    }
+
+    .bike-toggle-btn {
+      padding: 0.375rem 0.75rem;
+      font-size: 0.6875rem;
+    }
+
+    #specs-panel {
+      position: static;
+      width: 100%;
+      max-width: none;
+      margin-top: 1rem;
+      border-radius: 0.75rem;
+    }
+  }
+</style>

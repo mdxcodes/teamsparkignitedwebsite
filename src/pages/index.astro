@@ -1,0 +1,39 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Navbar from '../components/Navbar.astro';
+import Hero from '../components/Hero.astro';
+import About from '../components/About.astro';
+import Vehicles from '../components/Vehicles.astro';
+import Engineering from '../components/Engineering.astro';
+import Competition from '../components/Competition.astro';
+import Team from '../components/Team.astro';
+import Sponsors from '../components/Sponsors.astro';
+import Gallery from '../components/Gallery.astro';
+import Contact from '../components/Contact.astro';
+import Footer from '../components/Footer.astro';
+import { siteContent } from '../data/index.ts';
+---
+
+<BaseLayout
+  title="Team Spark Ignited"
+  description={siteContent.description}
+  ogImage="/team_spark_ignited_cover.webp"
+>
+  <slot name="header">
+    <Navbar />
+  </slot>
+
+  <Hero content={siteContent} />
+  <About content={siteContent} />
+  <Vehicles content={siteContent} />
+  <Engineering content={siteContent} />
+  <Competition content={siteContent} />
+  <Team content={siteContent} />
+  <Sponsors content={siteContent} />
+  <Gallery content={siteContent} />
+  <Contact content={siteContent} />
+
+  <slot name="footer">
+    <Footer content={siteContent} />
+  </slot>
+</BaseLayout>
